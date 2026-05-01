@@ -1,0 +1,66 @@
+# Pipeline configuration. Keep SQL templates and pipeline parameters here
+# instead of hard-coding them inside the modules.
+
+bigquery:
+  # Filled at runtime from BIGQUERY_PROJECT_ID env var when null.
+  project_id: null
+  # Job location. null = auto-detect from dataset.
+  location: null
+  # Hard cap on bytes scanned per query as a safety net for the read-only
+  # service account. 5 GiB is generous for diagnostic queries.
+  max_bytes_billed: 5368709120  # 5 * 1024^3
+
+paths:
+  data_raw: data/raw
+  data_interim: data/interim
+  data_processed: data/processed
+  reports: reports
+  figures: reports/figures
+
+phase0:
+  # Diagnostic-only SQL templates. {project}, {dataset}, {table} are
+  # substituted by Python before submission.
+  sql:
+    list_datasets: |
+      SELECT
+        schema_name AS dataset_id,
+        location,
+        creation_time,
+        last_modified_time
+      FROM `{project}.INFORMATION_SCHEMA.SCHEMATA`
+      ORDER BY schema_name
+
+    list_tables: |
+      SELECT
+        table_schema AS dataset_id,
+        table_name,
+        table_type,
+        creation_time,
+        ddl
+      FROM `{project}.{dataset}.INFORMATION_SCHEMA.TABLES`
+      ORDER BY table_name
+
+    # One query per dataset returning ALL columns across ALL tables.
+    # Filter in pandas afterwards — a per-table query would waste ~10 MiB
+    # of metadata scanning per table.
+    dataset_columns: |
+      SELECT
+        table_name,
+        column_name,
+        ordinal_position,
+        is_nullable,
+        data_type
+      FROM `{project}.{dataset}.INFORMATION_SCHEMA.COLUMNS`
+      ORDER BY table_name, ordinal_position
+
+    # Legacy __TABLES__ exposes per-table row/size stats. Column is
+    # table_id (not table_name). We alias for downstream consistency.
+    table_storage: |
+      SELECT
+        table_id AS table_name,
+        row_count,
+        size_bytes,
+        TIMESTAMP_MILLIS(creation_time) AS created_at,
+        TIMESTAMP_MILLIS(last_modified_time) AS last_modified_at
+      FROM `{project}.{dataset}.__TABLES__`
+      ORDER BY table_id

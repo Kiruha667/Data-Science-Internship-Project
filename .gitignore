@@ -1,0 +1,74 @@
+# =====================================================
+# CREDENTIALS - NEVER COMMIT
+# =====================================================
+# Service account JSON keys (root-level, including the
+# probable-willow-* key currently in this directory)
+/*.json
+**/probable-willow-*.json
+**/*-service-account*.json
+**/credentials*.json
+
+# Environment files (allow only the example template)
+.env
+.env.*
+!.env.example
+
+# =====================================================
+# Python
+# =====================================================
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Jupyter
+.ipynb_checkpoints/
+*.nbconvert.ipynb
+
+# =====================================================
+# Data — outputs of ETL, not source of truth
+# =====================================================
+data/raw/
+data/interim/
+data/processed/
+*.parquet
+*.feather
+
+# =====================================================
+# Private / unsanitised documents
+# =====================================================
+# Only README.md and explicitly sanitised reports enter the repo. Everything
+# else — internship brief, CLAUDE behavioural notes, full diagnostic
+# reports with customer-level detail — stays local.
+CLAUDE.md
+*_prompt.md
+reports/private/
+reports/**/_private_*.md
+
+# Submission documents (contain company name, signed copies, presentation
+# narration with personal data) — kept local, never committed.
+*.docx
+*.pptx
+presentation_script.md
+
+# Build helpers used to generate submission docs from templates.
+_build_*.py
+_make_*.py
+
+# Streamlit dashboard screenshots — used as figures in the local report,
+# not in the public repo.
+reports/figures/streamlit_*.png
+
+# =====================================================
+# IDE / OS
+# =====================================================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
